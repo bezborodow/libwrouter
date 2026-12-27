@@ -1,17 +1,9 @@
 #include "wrouter.h"
-#include "dispatcher.h"
-#include "router.h"
-#include "symbol.h"
 #include "params.h"
 #include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdint.h>
-
-const wrouter_params_t *wrouter_params(const wrouter_dispatcher_t *dispatcher)
-{
-    return &dispatcher->params;
-}
 
 /**
  * Deep copy of parameters.

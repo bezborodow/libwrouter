@@ -72,6 +72,11 @@ const void *wrouter_nresolve(wrouter_dispatcher_t *dispatcher, const char *path,
     return route->ctx;
 }
 
+const wrouter_params_t *wrouter_dispatcher_params(const wrouter_dispatcher_t *dispatcher)
+{
+    return &dispatcher->params;
+}
+
 /**
  * Create a dispatcher. The dispatcher is not thread-safe.
  *

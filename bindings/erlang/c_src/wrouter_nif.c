@@ -248,7 +248,7 @@ static ERL_NIF_TERM resolve_nif(ErlNifEnv *env, int argc, const ERL_NIF_TERM arg
     }
 
     context = enif_make_copy(env, ctx->term);
-    params = make_params(env, wrouter_params(dispatcher));
+    params = make_params(env, wrouter_dispatcher_params(dispatcher));
     enif_free(path);
     wrouter_dispatcher_free(dispatcher);
 

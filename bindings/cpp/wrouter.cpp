@@ -225,7 +225,7 @@ void DispatcherBase::dispatch_impl(std::string_view path,
 
 Params DispatcherBase::params() const
 {
-    return Params{ wrouter_params(ptr_) };
+    return Params{ wrouter_dispatcher_params(ptr_) };
 }
 
 }

@@ -92,7 +92,7 @@ static PyObject *PyDispatcher_resolve(PyDispatcherObject *self, PyObject *args)
     if (!params_obj)
         return NULL;
 
-    const wrouter_params_t *params = wrouter_params(self->inner->dispatcher);
+    const wrouter_params_t *params = wrouter_dispatcher_params(self->inner->dispatcher);
 
     for (uint16_t i = 0; i < params->count; i++) {
 

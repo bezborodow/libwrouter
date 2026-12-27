@@ -537,7 +537,7 @@ void test_router_test_cases(void)
     for (size_t i = 0; i < n; i++) {
         const terminal_test_case_t *tc = wrouter_resolve(dispatcher, cases[i].request);
         assert(tc == &cases[i]);
-        const wrouter_params_t *params = wrouter_params(dispatcher);
+        const wrouter_params_t *params = wrouter_dispatcher_params(dispatcher);
 
         if (cases[i].params == NULL) {
             assert(params->count == 0);

@@ -115,7 +115,7 @@ const void *wrouter_nresolve(wrouter_dispatcher_t *dispatcher, const char *path,
 
 const void *wrouter_resolve(wrouter_dispatcher_t *dispatcher, const char *path);
 
-const wrouter_params_t *wrouter_params(const wrouter_dispatcher_t *dispatcher);
+const wrouter_params_t *wrouter_dispatcher_params(const wrouter_dispatcher_t *dispatcher);
 
 const wrouter_param_t *wrouter_iparam(const wrouter_params_t *params, uint32_t index);
 
