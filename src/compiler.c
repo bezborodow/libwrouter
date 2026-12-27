@@ -2,6 +2,7 @@
 #include "wrouter.h"
 #include "router.h"
 #include "symbol.h"
+#include "terminal.h"
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>

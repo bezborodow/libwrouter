@@ -1,7 +1,6 @@
 #include "lexer.h"
 #include "common.h"
 #include "token.h"
-#include "symbol.h"
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>

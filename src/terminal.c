@@ -1,4 +1,3 @@
-#include "router.h"
 #include "wrouter.h"
 #include "terminal.h"
 #include <stdint.h>

@@ -2,7 +2,6 @@
 #include "dispatcher.h"
 #include "router.h"
 #include "lexer.h"
-#include "symbol.h"
 #include "params.h"
 #include <stddef.h>
 #include <string.h>

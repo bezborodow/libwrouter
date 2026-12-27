@@ -1,6 +1,7 @@
 #include "prelexer.h"
 #include "common.h"
 #include "token.h"
+#include "wrouter.h"
 #include <ctype.h>
 #include <stdint.h>
 #include <stddef.h>

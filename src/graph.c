@@ -1,13 +1,13 @@
 #include "graph.h"
-#include "token.h"
+#include "common.h"
 #include "wrouter.h"
 #include "router.h"
-#include "builder.h"
+#include "segment.h"
 #include "symbol.h"
+#include "terminal.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <string.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <limits.h>

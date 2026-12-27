@@ -1,5 +1,6 @@
-#include "builder.h"
 #include "token.h"
+#include "common.h"
+#include "segment.h"
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
