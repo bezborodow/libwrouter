@@ -53,10 +53,9 @@ segment_t *segment_find_child_by_token(const segment_t *segment, const token_t t
     if (tok.ptr == NULL)
         return NULL;
 
-    for (segment_t *child = segment->head; child; child = child->next) {
+    for (segment_t *child = segment->head; child; child = child->next)
         if (token_matches_segment(tok, child))
             return child;
-    }
 
     return NULL;
 }
@@ -67,16 +66,16 @@ void segment_free(segment_t *segment)
         return;
 
     switch (segment->spec_type) {
-        case SPEC_WILDCARD:
-            free(segment->special.wildcard);
-            break;
+    case SPEC_WILDCARD:
+        free(segment->special.wildcard);
+        break;
 
-        case SPEC_PARAM:
-            segment_free(segment->special.param);
-            break;
+    case SPEC_PARAM:
+        segment_free(segment->special.param);
+        break;
 
-        case SPEC_NONE:
-            break;
+    case SPEC_NONE:
+        break;
     }
 
     // Free child segments.
@@ -97,23 +96,22 @@ void segment_free(segment_t *segment)
 void segment_release(const segment_t *segment, const wrouter_reference_fn release)
 {
     // Descend child segments.
-    for (const segment_t *child = segment->head; child; child = child->next) {
+    for (const segment_t *child = segment->head; child; child = child->next)
         segment_release(child, release);
-    }
 
     switch (segment->spec_type) {
-        case SPEC_PARAM:
-            // Descend into parameters.
-            segment_release(segment->special.param, release);
-            break;
+    case SPEC_PARAM:
+        // Descend into parameters.
+        segment_release(segment->special.param, release);
+        break;
 
-        case SPEC_WILDCARD:
-            // Release wildcard route context.
-            release(segment->special.wildcard->ctx);
-            break;
+    case SPEC_WILDCARD:
+        // Release wildcard route context.
+        release(segment->special.wildcard->ctx);
+        break;
 
-        case SPEC_NONE:
-            break;
+    case SPEC_NONE:
+        break;
     }
 
     // Release trailing-slash route context.

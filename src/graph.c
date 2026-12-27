@@ -51,29 +51,29 @@ void graph_stats(const segment_t *seg, graph_stats_t *stats)
 
     // Special edges.
     switch (seg->spec_type) {
-        case SPEC_WILDCARD:
-            // 1 edge, 1 node.
-            stats->size += 2;
-            stats->terminals++;
+    case SPEC_WILDCARD:
+        // 1 edge, 1 node.
+        stats->size += 2;
+        stats->terminals++;
 
-            // Reserve space for wildcard parameter.
-            if (stats->param_depth >= stats->max_params)
-                stats->max_params++;
+        // Reserve space for wildcard parameter.
+        if (stats->param_depth >= stats->max_params)
+            stats->max_params++;
 
-            break;
+        break;
 
-        case SPEC_PARAM:
-            // 2 edge, nodes descend.
-            stats->size += 2;
-            stats->param_depth++;
-            if (stats->param_depth > stats->max_params)
-                stats->max_params++;
-            graph_stats(seg->special.param, stats);
-            stats->param_depth--;
-            break;
+    case SPEC_PARAM:
+        // 2 edge, nodes descend.
+        stats->size += 2;
+        stats->param_depth++;
+        if (stats->param_depth > stats->max_params)
+            stats->max_params++;
+        graph_stats(seg->special.param, stats);
+        stats->param_depth--;
+        break;
 
-        case SPEC_NONE:
-            break;
+    case SPEC_NONE:
+        break;
     }
 
     // Two edges per literal child, descend nodes.
@@ -117,22 +117,22 @@ uint16_t *graph_compile(wrouter_t *router, const segment_t *segment, uint16_t **
 
     // Special edges.
     switch (segment->spec_type) {
-        // Parameter edge.
-        case SPEC_PARAM:
-            *node |= NODE_FLAG_HAS_PARAM;
-            p_sym = (*pcur)++;
-            p_edge = (*pcur)++;
-            *p_sym = symbol_resolve(&router->params, segment->special.param->str);
-            break;
+    // Parameter edge.
+    case SPEC_PARAM:
+        *node |= NODE_FLAG_HAS_PARAM;
+        p_sym = (*pcur)++;
+        p_edge = (*pcur)++;
+        *p_sym = symbol_resolve(&router->params, segment->special.param->str);
+        break;
 
-        // Wildcard edge.
-        case SPEC_WILDCARD:
-            *node |= NODE_FLAG_HAS_WILDCARD;
-            w_edge = (*pcur)++;
-            break;
+    // Wildcard edge.
+    case SPEC_WILDCARD:
+        *node |= NODE_FLAG_HAS_WILDCARD;
+        w_edge = (*pcur)++;
+        break;
 
-        case SPEC_NONE:
-            break;
+    case SPEC_NONE:
+        break;
     }
 
     // Trailing-slash edge is stored after the special edge if one exists.

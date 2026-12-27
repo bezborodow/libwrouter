@@ -180,9 +180,8 @@ static void test_builder_param_mismatch(void)
         assert(builder != NULL);
 
         // Prepopulate valid routes
-        for (size_t j = 0; j < ok_count; j++) {
+        for (size_t j = 0; j < ok_count; j++)
             assert(wrouter_add_context(builder, ok_routes[j], NULL) == WROUTER_OK);
-        }
 
         // Inject offending route
         assert(wrouter_add_context(builder, bad_routes[i], NULL) ==

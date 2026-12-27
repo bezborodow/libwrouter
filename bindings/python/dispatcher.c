@@ -89,9 +89,8 @@ static PyObject *PyDispatcher_resolve(PyDispatcherObject *self, PyObject *args)
 
     // Construct parameter dictionary.
     PyObject *params_obj = PyDict_New();
-    if (!params_obj) {
+    if (!params_obj)
         return NULL;
-    }
 
     const wrouter_params_t *params = wrouter_params(self->inner->dispatcher);
 

@@ -147,9 +147,8 @@ wrouter_error_t symbol_compile(const symbol_table_t *tbl, symbols_t *sym)
 
     // Allocate space for the strings in a contiguous memory region.
     sym->region = malloc(arena_used(&tbl->arena));
-    if (sym->region == NULL) {
+    if (sym->region == NULL)
         goto no_memory;
-    }
 
     // Copy and sort string pointers by string contents.
     memcpy(sym->base, tbl->base, sizeof(char *) * sym->count);

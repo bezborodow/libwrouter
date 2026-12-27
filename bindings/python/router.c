@@ -22,9 +22,8 @@ PyObject *PyRouter_FromRouter(wrouter_t *router)
 static void PyRouter_dealloc(PyRouterObject *self)
 {
     if (self->inner) {
-        if (self->inner->router) {
+        if (self->inner->router)
             wrouter_free(self->inner->router);
-        }
         PyMem_Free(self->inner);
     }
     Py_TYPE(self)->tp_free((PyObject *)self);

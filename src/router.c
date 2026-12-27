@@ -84,92 +84,92 @@ lexer_next:
     // Process the segment token against the current node.
     switch (tok.type) {
 
-        // Literal string.
-        case TOKEN_LITERAL:
+    // Literal string.
+    case TOKEN_LITERAL:
 
-            // If this node has literals, try to resolve and match.
-            n_literals = *node & NODE_LITERALS_MASK;
-            if (n_literals) {
+        // If this node has literals, try to resolve and match.
+        n_literals = *node & NODE_LITERALS_MASK;
+        if (n_literals) {
 
-                // Resolve the literal string to a symbol.
-                symbol = symbol_nresolve(&router->literals, tok.ptr, tok.length);
+            // Resolve the literal string to a symbol.
+            symbol = symbol_nresolve(&router->literals, tok.ptr, tok.length);
 
-                // If the symbol is resolved, try to match against an edge.
-                if (symbol) {
+            // If the symbol is resolved, try to match against an edge.
+            if (symbol) {
 
-                    // Do a binary search if n > 16, otherwise do a linear scan.
-                    if (n_literals > 16) {
+                // Do a binary search if n > 16, otherwise do a linear scan.
+                if (n_literals > 16) {
 
-                        // See binary search example from 6.4 Pointers to
-                        // Structures, K&R C 2nd ed. (ANSI), page 137.
-                        uint16_t low = 0, mid, high = n_literals;
+                    // See binary search example from 6.4 Pointers to
+                    // Structures, K&R C 2nd ed. (ANSI), page 137.
+                    uint16_t low = 0, mid, high = n_literals;
 
-                        ptrdiff_t cond;
-                        while (low < high) {
-                            mid = low + (high - low) / 2;
-                            if ((cond = symbol - *(l_edge_base + mid * 2)) < 0)
-                                high = mid;
-                            else if (cond > 0)
-                                low = mid + 1;
-                            else {
-                                cursor = g + *(l_edge_base + mid * 2 + 1);
-                                goto lexer_next;
-                            }
+                    ptrdiff_t cond;
+                    while (low < high) {
+                        mid = low + (high - low) / 2;
+                        if ((cond = symbol - *(l_edge_base + mid * 2)) < 0)
+                            high = mid;
+                        else if (cond > 0)
+                            low = mid + 1;
+                        else {
+                            cursor = g + *(l_edge_base + mid * 2 + 1);
+                            goto lexer_next;
                         }
+                    }
 
-                    } else {
-                        for (uint16_t i = 0; i < n_literals; i++) {
-                            cursor = &l_edge_base[i * 2];
+                } else {
+                    for (uint16_t i = 0; i < n_literals; i++) {
+                        cursor = &l_edge_base[i * 2];
 
-                            // Follow symbol.
-                            if (*cursor == symbol) {
-                                cursor = g + *(cursor + 1);
-                                goto lexer_next;
-                            }
+                        // Follow symbol.
+                        if (*cursor == symbol) {
+                            cursor = g + *(cursor + 1);
+                            goto lexer_next;
                         }
                     }
                 }
             }
+        }
 
-            // Check for parameter.
-            if (*node & NODE_FLAG_HAS_PARAM) {
+        // Check for parameter.
+        if (*node & NODE_FLAG_HAS_PARAM) {
 
-                // Record parameter name and value.
-                param = param_next(&d->params);
-                param->name = symbol_lookup(&router->params, *p_sym);
-                param->value = tok.ptr;
-                param->length = tok.length;
+            // Record parameter name and value.
+            param = param_next(&d->params);
+            param->name = symbol_lookup(&router->params, *p_sym);
+            param->value = tok.ptr;
+            param->length = tok.length;
 
-                // Follow parameter.
-                cursor = g + *p_edge;
-                goto lexer_next;
-            }
+            // Follow parameter.
+            cursor = g + *p_edge;
+            goto lexer_next;
+        }
 
-            // Terminate at most specific wildcard if one has been seen.
-            if (w_edge != NULL)
-                goto wildcard;
+        // Terminate at most specific wildcard if one has been seen.
+        if (w_edge != NULL)
+            goto wildcard;
 
-            // Not found.
-            goto not_found;
+        // Not found.
+        goto not_found;
 
-        // Trailing-slash token.
-        case TOKEN_TRAILING:
-            if (*node & NODE_FLAG_HAS_TRAILING)
-                goto trailing;
+    // Trailing-slash token.
+    case TOKEN_TRAILING:
+        if (*node & NODE_FLAG_HAS_TRAILING)
+            goto trailing;
 
-            goto not_found;
+        goto not_found;
 
-        // End token.
-        case TOKEN_END:
+    // End token.
+    case TOKEN_END:
 
-            // Check for terminal.
-            if (*node & NODE_FLAG_TERMINAL) {
-                cursor = node;
-                goto terminal;
-            }
+        // Check for terminal.
+        if (*node & NODE_FLAG_TERMINAL) {
+            cursor = node;
+            goto terminal;
+        }
 
-            // Not found.
-            goto not_found;
+        // Not found.
+        goto not_found;
     }
     goto not_found;
 

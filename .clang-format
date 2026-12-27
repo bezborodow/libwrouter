@@ -4,6 +4,7 @@ TabWidth: 4
 UseTab: Never
 
 BreakBeforeBraces: Custom
+RemoveBracesLLVM: true
 BraceWrapping:
   AfterFunction: true
   AfterControlStatement: false
@@ -22,7 +23,7 @@ ReferenceAlignment: Right
 
 ColumnLimit: 100
 
-IndentCaseLabels: true
+IndentCaseLabels: false
 SpaceBeforeParens: ControlStatements
 
 SortIncludes: false

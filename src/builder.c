@@ -52,114 +52,114 @@ static wrouter_error_t builder_add_route(wrouter_builder_t *builder, const char 
         tok = prelexer_next(&lx);
 
         switch (tok.type) {
-            case TOKEN_END:
-                // Check for duplicate routes.
-                if (cur->terminal != NULL)
-                    return WROUTER_ERR_DUPLICATE_ROUTE;
+        case TOKEN_END:
+            // Check for duplicate routes.
+            if (cur->terminal != NULL)
+                return WROUTER_ERR_DUPLICATE_ROUTE;
 
-                // TERMINATE!
-                // Append terminal route to the end segment.
-                cur->terminal = builder_terminate(builder, route);
-                if (cur->terminal == NULL)
-                    return WROUTER_ERR_NO_MEMORY;
+            // TERMINATE!
+            // Append terminal route to the end segment.
+            cur->terminal = builder_terminate(builder, route);
+            if (cur->terminal == NULL)
+                return WROUTER_ERR_NO_MEMORY;
 
-                return WROUTER_OK;
+            return WROUTER_OK;
 
-            case TOKEN_LITERAL: {
-                // Literals are incompatible with parameters.
-                if (cur->spec_type == SPEC_PARAM)
-                    return WROUTER_ERR_LITERAL_CONFLICTS_WITH_PARAM;
+        case TOKEN_LITERAL: {
+            // Literals are incompatible with parameters.
+            if (cur->spec_type == SPEC_PARAM)
+                return WROUTER_ERR_LITERAL_CONFLICTS_WITH_PARAM;
 
-                // Check for an existing child.
-                segment_t *child = segment_find_child_by_token(cur, tok);
+            // Check for an existing child.
+            segment_t *child = segment_find_child_by_token(cur, tok);
 
-                // If there is not an equivalent literal child of this segment, create one.
-                if (child == NULL) {
+            // If there is not an equivalent literal child of this segment, create one.
+            if (child == NULL) {
 
-                    child = segment_create(&builder->literals, &tok, &err);
-                    if (err)
-                        return err;
+                child = segment_create(&builder->literals, &tok, &err);
+                if (err)
+                    return err;
 
-                    err = segment_append_child(cur, child);
-                    if (err) {
-                        free(child);
-                        return err;
-                    }
+                err = segment_append_child(cur, child);
+                if (err) {
+                    free(child);
+                    return err;
                 }
-
-                cur = child;
-                break;
             }
 
-            case TOKEN_PARAM: {
-                // Parameters are incompatible with wildcards.
-                if (cur->spec_type == SPEC_WILDCARD)
-                    return WROUTER_ERR_PARAM_CONFLICTS_WITH_WILDCARD;
+            cur = child;
+            break;
+        }
 
-                // Parameters are incompatible with literals.
-                if (cur->child_count)
-                    return WROUTER_ERR_PARAM_CONFLICTS_WITH_LITERAL;
+        case TOKEN_PARAM: {
+            // Parameters are incompatible with wildcards.
+            if (cur->spec_type == SPEC_WILDCARD)
+                return WROUTER_ERR_PARAM_CONFLICTS_WITH_WILDCARD;
 
-                // Create a parameter on this segment if one does not already exist.
-                if (cur->spec_type == SPEC_NONE) {
+            // Parameters are incompatible with literals.
+            if (cur->child_count)
+                return WROUTER_ERR_PARAM_CONFLICTS_WITH_LITERAL;
 
-                    // Create segment.
-                    cur->spec_type = SPEC_PARAM;
-                    cur->special.param = segment_create(&builder->params, &tok, &err);
-                    if (cur->special.param == NULL)
-                        return err;
+            // Create a parameter on this segment if one does not already exist.
+            if (cur->spec_type == SPEC_NONE) {
 
-                } else if (!token_matches_segment(tok, cur->special.param)) {
+                // Create segment.
+                cur->spec_type = SPEC_PARAM;
+                cur->special.param = segment_create(&builder->params, &tok, &err);
+                if (cur->special.param == NULL)
+                    return err;
 
-                    // If a parameter is already assigned, it should have the same name.
-                    return WROUTER_ERR_PARAM_NAME_MISMATCH;
-                }
+            } else if (!token_matches_segment(tok, cur->special.param)) {
 
-                cur = cur->special.param;
-                break;
+                // If a parameter is already assigned, it should have the same name.
+                return WROUTER_ERR_PARAM_NAME_MISMATCH;
             }
 
-            case TOKEN_WILDCARD: {
-                // Check that a wildcard is not already assigned.
-                if (cur->spec_type == SPEC_WILDCARD)
-                    return WROUTER_ERR_DUPLICATE_ROUTE;
+            cur = cur->special.param;
+            break;
+        }
 
-                // Wildcards are incompatible with parameters.
-                if (cur->spec_type == SPEC_PARAM)
-                    return WROUTER_ERR_WILDCARD_CONFLICTS_WITH_PARAM;
+        case TOKEN_WILDCARD: {
+            // Check that a wildcard is not already assigned.
+            if (cur->spec_type == SPEC_WILDCARD)
+                return WROUTER_ERR_DUPLICATE_ROUTE;
 
-                // Wildcards must be at the end of the pattern string.
-                tok = prelexer_next(&lx);
-                if (tok.type != TOKEN_END)
-                    return WROUTER_ERR_WILDCARD_NOT_FINAL;
+            // Wildcards are incompatible with parameters.
+            if (cur->spec_type == SPEC_PARAM)
+                return WROUTER_ERR_WILDCARD_CONFLICTS_WITH_PARAM;
 
-                // TERMINATE!
-                // Append wildcard terminal route.
-                cur->spec_type = SPEC_WILDCARD;
-                cur->special.wildcard = builder_terminate(builder, route);
-                if (cur->special.wildcard == NULL)
-                    return WROUTER_ERR_NO_MEMORY;
+            // Wildcards must be at the end of the pattern string.
+            tok = prelexer_next(&lx);
+            if (tok.type != TOKEN_END)
+                return WROUTER_ERR_WILDCARD_NOT_FINAL;
 
-                return WROUTER_OK;
-            }
+            // TERMINATE!
+            // Append wildcard terminal route.
+            cur->spec_type = SPEC_WILDCARD;
+            cur->special.wildcard = builder_terminate(builder, route);
+            if (cur->special.wildcard == NULL)
+                return WROUTER_ERR_NO_MEMORY;
 
-            case TOKEN_TRAILING: {
-                // Check that a trailing-slash is not already assigned.
-                if (cur->trailing != NULL)
-                    return WROUTER_ERR_DUPLICATE_ROUTE;
+            return WROUTER_OK;
+        }
 
-                // TERMINATE!
-                // Append trailing-slash terminal route.
-                cur->trailing = builder_terminate(builder, route);
-                if (cur->trailing == NULL)
-                    return WROUTER_ERR_NO_MEMORY;
+        case TOKEN_TRAILING: {
+            // Check that a trailing-slash is not already assigned.
+            if (cur->trailing != NULL)
+                return WROUTER_ERR_DUPLICATE_ROUTE;
 
-                return WROUTER_OK;
-            }
+            // TERMINATE!
+            // Append trailing-slash terminal route.
+            cur->trailing = builder_terminate(builder, route);
+            if (cur->trailing == NULL)
+                return WROUTER_ERR_NO_MEMORY;
 
-            case TOKEN_ILLEGAL:
-            default:
-                return WROUTER_ERR_ILLEGAL_PATTERN;
+            return WROUTER_OK;
+        }
+
+        case TOKEN_ILLEGAL:
+        default:
+            return WROUTER_ERR_ILLEGAL_PATTERN;
         }
     }
 }
@@ -260,9 +260,8 @@ wrouter_error_t wrouter_add_route(wrouter_builder_t *builder, const char *patter
 {
     wrouter_error_t err = builder_add_route(builder, pattern, route);
 
-    if (err != WROUTER_OK) {
+    if (err != WROUTER_OK)
         builder->corrupted = true;
-    }
 
     return err;
 }
