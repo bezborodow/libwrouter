@@ -36,6 +36,7 @@ const wrouter_route_t *route_match(wrouter_dispatcher_t *d)
     const uint16_t *g = router->graph;
     const uint16_t *cursor = g;
     const uint16_t *node = NULL;
+    uint16_t node_word = 0;
     const uint16_t *l_edge_base = NULL, *p_edge = NULL, *w_edge = NULL, *t_edge = NULL;
     const uint16_t *p_sym = NULL;
 
@@ -51,21 +52,26 @@ lexer_next:
     // Consume next token from the lexer.
     tok = lexer_next(&d->lx);
 
+    // Load the next node and reset the parameter and trailing edge pointers.
     node = cursor++;
+    node_word = *node;
+    p_sym = NULL;
+    p_edge = NULL;
+    t_edge = NULL;
 
     // PARAMETER.
     // If the node has a special edge, then advance the base edge beyond it.
     // The literal edges start after the special edge, if present.  A special
     // edge is either a parameter or a wildcard. They cannot coexist; that is,
     // there is only ever one or zero special edges.
-    if (*node & NODE_FLAG_HAS_PARAM) {
+    if (node_word & NODE_FLAG_HAS_PARAM) {
         p_sym = cursor++;
         p_edge = cursor++;
     }
 
     // WILDCARD.
     // Remember the most specific wildcard edge, if present.
-    if (*node & NODE_FLAG_HAS_WILDCARD) {
+    if (node_word & NODE_FLAG_HAS_WILDCARD) {
         w_edge = cursor++;
         w_param = tok.ptr;
     }
@@ -73,7 +79,7 @@ lexer_next:
     // TRAILING.
     // The trailing-slash edge is stored after the special edge if it exists,
     // otherwise immediately after the node.
-    if (*node & NODE_FLAG_HAS_TRAILING)
+    if (node_word & NODE_FLAG_HAS_TRAILING)
         t_edge = cursor++;
 
     // LITERALS.
@@ -88,7 +94,7 @@ lexer_next:
     case TOKEN_LITERAL:
 
         // If this node has literals, try to resolve and match.
-        n_literals = *node & NODE_LITERALS_MASK;
+        n_literals = node_word & NODE_LITERALS_MASK;
         if (n_literals) {
 
             // Resolve the literal string to a symbol.
@@ -132,7 +138,7 @@ lexer_next:
         }
 
         // Check for parameter.
-        if (*node & NODE_FLAG_HAS_PARAM) {
+        if (p_sym != NULL) {
 
             // Record parameter name and value.
             param = param_next(&d->params);
@@ -154,8 +160,10 @@ lexer_next:
 
     // Trailing-slash token.
     case TOKEN_TRAILING:
-        if (*node & NODE_FLAG_HAS_TRAILING)
-            goto trailing;
+        if (t_edge != NULL) {
+            cursor = g + *t_edge;
+            goto terminal;
+        }
 
         goto not_found;
 
@@ -163,7 +171,7 @@ lexer_next:
     case TOKEN_END:
 
         // Check for terminal.
-        if (*node & NODE_FLAG_TERMINAL) {
+        if (node_word & NODE_FLAG_TERMINAL) {
             cursor = node;
             goto terminal;
         }
@@ -177,11 +185,6 @@ not_found:
     // Not found; no parameters.
     d->params.count = 0;
     return NULL;
-
-trailing:
-    // Follow the trailing-slash edge, and terminate.
-    cursor = (g + *t_edge);
-    goto terminal;
 
 wildcard:
     // Save the wildcard parameter.
