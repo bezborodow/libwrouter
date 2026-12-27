@@ -35,7 +35,7 @@ coverage:
 	genhtml coverage.filtered.info --output-directory coverage_html
 
 clang-tidy:
-	clang-tidy src/params.c -p build --fix --checks=misc-include-cleaner
+	ninja -C build clang-tidy
 
 hex_prepare:
 	rm -rf $(HEX_LIBWROUTER_DIR)

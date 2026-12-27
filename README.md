@@ -235,6 +235,17 @@ Run tests:
 make test
 ```
 
+Run static analysis on the C core with clang-tidy installed and Meson 1.9 or later.
+After setting up the build directory, run the Ninja target:
+
+```bash
+meson setup --reconfigure build
+ninja -C build clang-tidy
+```
+
+GitHub Actions runs the Meson tests, Python tests and clang-tidy on Linux for
+pull requests and pushes to `master`. Clang-tidy treats warnings as errors.
+
 Install:
 
 ```bash

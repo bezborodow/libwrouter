@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy erlang-dev erlang-eunit libmicrohttpd-dev ninja-build
+          python -m pip install 'meson>=1.9,<2' -r requirements.txt
+
+      - name: Configure
+        run: meson setup build -Derlang_bindings=enabled
+
+      - name: Build
+        run: meson compile -C build
+
+      - name: Run Meson tests
+        run: meson test -C build --print-errorlogs
+
+      - name: Run Python tests
+        run: PYTHONPATH=build/bindings/python python -m pytest bindings/python/tests
+
+      - name: Run clang-tidy
+        run: ninja -C build clang-tidy
